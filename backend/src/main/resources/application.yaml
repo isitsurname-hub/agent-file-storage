@@ -1,0 +1,70 @@
+server:
+  tomcat:
+    connection-timeout: 30s
+  address: ${BIND_ADDRESS:127.0.0.1}
+  port: 8443
+  forward-headers-strategy: none
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      persistent: false
+      cookie:
+        name: SESSION
+        path: /
+        secure: true
+        http-only: true
+        same-site: lax
+  ssl:
+    enabled: true
+    key-store: ${TLS_STORE}
+    key-store-password: ${TLS_PASSWORD}
+    key-store-type: PKCS12
+spring:
+  flyway:
+    enabled: false # Separate one-shot migrator, no DDL credentials in the web process.
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+      fail-on-trailing-tokens: true
+    mapper:
+      allow-coercion-of-scalars: false
+  servlet:
+    multipart:
+      enabled: false
+  web:
+    resources:
+      static-locations: classpath:/static/
+  datasource:
+    url: ${DB_URL}
+    username: storage_runtime
+    password: ${DB_PASSWORD}
+    hikari:
+      initialization-fail-timeout: -1
+      connection-timeout: 2000
+      maximum-pool-size: 8
+  jdbc:
+    template:
+      query-timeout: 5s
+storage:
+  lifetime: 8h
+  file-limit: 67108864
+  transfers: 4
+  per-owner: 2
+  staging: 268435456
+  reserve: 536870912
+  transfer-timeout: 5m
+  token-limit: 10
+  token-default: 86400
+  token-max: 604800
+  previews: 5
+  preview-timeout: 2m
+  quota: 536870912
+  nodes: 2000
+  depth: 16
+  page-size: 50
+  max-page: 100
+logging:
+  level:
+    org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver: OFF
+    org.apache.coyote.http11.Http11Processor: OFF

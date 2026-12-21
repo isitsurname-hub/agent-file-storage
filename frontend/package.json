@@ -1,0 +1,15 @@
+{
+  "name": "storage-environment",
+  "private": true,
+  "type": "module",
+  "packageManager": "npm@12.2.3",
+  "engines": {"node": "24.24.0", "npm": "12.2.3"},
+  "scripts": {"typecheck": "vue-tsc --noEmit", "build": "vite build"},
+  "dependencies": {"vue": "3.5.48"},
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.1.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vue-tsc": "3.4.3"
+  }
+}

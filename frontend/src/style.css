@@ -1,0 +1,118 @@
+:root {
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: #202c41;
+  background: white;
+  --line: #e2e7ee;
+  --muted: #596a81;
+  --blue: #235acb;
+  --soft: #e8efff;
+  --red: #b42335;
+}
+* { box-sizing: border-box }
+body,h1,h2,p { margin: 0 }
+h1,h2 { letter-spacing: -.025em; line-height: 1.25 }
+h1 { font-size: 28px; margin-right: auto }
+h2 { font-size: 20px }
+svg { flex: none; width: 19px; height: 19px; vertical-align: middle }
+button,input,select { font: inherit; color: inherit; border: 1px solid #d5dce7; background: white; border-radius: 9px }
+button,a,.brand,.account,.crumbs,header,footer,.tools { display: flex; align-items: center; gap: 9px }
+button,a { justify-content: center; font-weight: 550; text-decoration: none; cursor: pointer; padding: 9px 14px; font-size: 14px }
+button:hover:not(:disabled),a:hover { background: #f0f4fb; color: var(--blue) }
+:focus-visible { outline: 3px solid #86afff; outline-offset: 2px }
+button:disabled { opacity: .58; cursor: default }
+.primary,.danger { color: white; background: var(--blue); border-color: transparent }
+.primary:hover:not(:disabled) { background: #174bb6; color: white }
+.danger { background: var(--red) }
+.danger:hover:not(:disabled) { color: white; background: #971b29 }
+.dangerText { color: var(--red) }
+.link,.plain,.tools button { background: transparent; padding: 7px; border-color: transparent }
+.link { color: var(--blue) }
+small { display: block; font-size: 13px; font-weight: 400; color: var(--muted) }
+p { color: var(--muted) }
+p[role],.warning { padding: 11px 15px; border-radius: 9px; background: #edf4ff; color: #234f99 }
+p[role=alert],.bad { background: #fff0ef; color: var(--red) }
+.warning { background: #fff7e2; color: #865008 }
+p button { display: inline-flex; margin-left: 10px }
+.center { min-height: 100dvh; display: grid; place-items: center; background: #f4f7fc; padding: 20px }
+.auth,dialog { width: min(100%,430px); background: white; border: 1px solid var(--line); padding: 35px; border-radius: 18px; box-shadow: 0 15px 48px #24385810 }
+.auth,.auth label,form,label,dialog[open],section { display: grid; gap: 16px }
+.auth .brand { margin: 0 0 12px }
+.auth label,label { font-size: 14px; font-weight: 550; gap: 6px }
+.auth .primary { margin-top: 6px; padding: 12px }
+input:not([hidden]),select { display: block; width: 100%; padding: 10px; font-weight: 400; min-width: 0 }
+.shell { display: grid; grid-template-columns: 248px minmax(0,1fr); min-height: 100dvh }
+aside { display: flex; flex-direction: column; position: sticky; top: 0; height: 100dvh; overflow: auto; padding: 32px 18px 20px; background: #f6f8fc; border-right: 1px solid var(--line) }
+.brand { font-size: 20px; font-weight: 700; margin: 0 9px 38px; letter-spacing: -.04em }
+.brand svg { background: var(--blue); border-radius: 11px; color: white; width: 36px; height: 36px; padding: 6px }
+nav a { justify-content: flex-start; color: #44546c; padding: 12px 15px; gap: 13px; margin-bottom: 5px; font-size: 15px; border-radius: 10px }
+nav [aria-current] { color: var(--blue); background: var(--soft) }
+.quota { margin: auto 12px 22px; color: var(--muted); font-size: 13px; padding-top: 35px }
+.quota strong { color: #334159 }
+progress { display: block; width: 100%; margin: 11px 0; height: 7px; accent-color: var(--blue); background: #dde4ef; border: none; border-radius: 4px; overflow: hidden }
+progress::-webkit-progress-bar { background: #dde4ef }
+progress::-webkit-progress-value, progress::-moz-progress-bar { background: var(--blue) }
+.account { border-top: 1px solid var(--line); padding: 18px 7px 0 }
+.account strong { overflow: hidden; text-overflow: ellipsis; font-size: 14px }
+.account span { display: grid; flex: none; place-items: center; color: var(--blue); background: #dfe9ff; border-radius: 50%; width: 34px; height: 34px; font-weight: 650 }
+.account button { margin-left: auto }
+main { width: 100%; max-width: 1540px; margin: 0 auto; padding: 40px clamp(24px,4vw,70px) }
+main > * + * { margin-top: 20px }
+header,footer,.crumbs { flex-wrap: wrap }
+.crumbs { gap: 4px; color: #8795ab; margin-left: -6px }
+.crumbs .link { padding: 4px 6px; overflow-wrap: anywhere }
+.crumbs button:last-child { color: #46556d }
+.table { border: 1px solid var(--line); border-radius: 13px; overflow: auto }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; white-space: nowrap }
+th,td { padding: 15px 18px; border-bottom: 1px solid var(--line) }
+th { font-size: 13px; font-weight: 600; color: var(--muted); background: #f7f9fc; padding-block: 13px }
+tbody tr:last-child td { border-bottom: none }
+tbody tr:hover { background: #f9fbff }
+td:first-child { width: 48%; min-width: 180px; white-space: normal; overflow-wrap: anywhere }
+.files td { padding-block: 11px; color: var(--muted) }
+.files th:last-child { text-align: right }
+.filename { font-size: 15px; color: #22314a; text-align: left; padding-left: 0; white-space: pre-wrap; overflow-wrap: anywhere; gap: 11px }
+.filename svg,.picker svg { color: #4577d7; fill: #deebff; width: 23px; height: 23px }
+.filename.file svg { fill: none; color: #718198 }
+.tools { justify-content: flex-end; gap: 2px }
+.tools button:last-child:hover { color: var(--red); background: #fff0ef }
+.empty { padding: 10vh 18px 13vh; text-align: center; color: var(--muted) }
+.empty svg { width: 54px; height: 54px; color: #648ddd; fill: #eff5ff; stroke-width: 1.3 }
+.empty h2 { margin: 15px 0 6px; color: #2a3950 }
+summary { cursor: pointer; font-weight: 550 }
+details small { margin-top: 5px }
+td > details { margin-top: 4px; font-size: 13px; color: var(--blue) }
+.badge { display: inline-block; font-size: 13px; padding: 4px 10px; border-radius: 18px; color: #506079; background: #eff2f7 }
+.badge.ok { color: #126549; background: #e2f6ee }
+.badge.bad { color: var(--red); background: #fff0ef }
+dialog { width: min(510px,94vw); color: inherit; padding: 24px; overflow-wrap: anywhere; max-height: 92dvh }
+dialog[open] { grid-template-columns: minmax(0,1fr) }
+dialog::backdrop { background: #12244360 }
+dialog header { justify-content: space-between }
+footer { justify-content: flex-end; margin-top: 8px }
+.pair { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 12px }
+.picker,section,.secret { background: #f6f8fc; padding: 12px; border-radius: 10px }
+.picker { overflow: auto; max-height: 225px }
+.picker button { text-align: left; overflow-wrap: anywhere }
+.picker .plain { width: 100%; justify-content: flex-start }
+section { gap: 5px }
+.secret { user-select: all; white-space: pre-wrap; font-size: 14px }
+@media(max-width:1050px) {
+  .shell { grid-template-columns: 210px minmax(0,1fr) }
+  aside { padding-inline: 8px }
+  th,td { padding-inline: 10px }
+  .tools button { padding: 5px }
+}
+@media(max-width:850px) {
+  .shell { display: block }
+  aside { position: static; height: auto; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto }
+  .brand,.account,.quota,nav a { margin: 0; padding: 4px; border: none }
+  nav { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 8px }
+  nav a { font-size: 14px; padding: 8px; gap: 5px }
+  .account { grid-area: 1/2; max-width: 36vw }
+  .quota { grid-column: 1/-1 }
+  .quota strong,.account span { display: none }
+  progress { margin: 5px 0 }
+  main { padding: 20px 14px }
+  h1 { width: 100%; font-size: 24px }
+  .auth { padding: 22px }
+}

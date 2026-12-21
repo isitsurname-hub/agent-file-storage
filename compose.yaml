@@ -1,0 +1,62 @@
+services:
+  migrate:
+    platform: linux/amd64
+    build: ./backend
+    user: "0:0"
+    command: ["migrate"]
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/environment_test?connectTimeout=2&socketTimeout=30
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?required}
+    volumes: [files:/private]
+    networks: [database]
+  app:
+    mem_limit: 1g
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    platform: linux/amd64
+    build: ./backend
+    ports:
+      - "127.0.0.1:8443:8443"
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx512m
+      BIND_ADDRESS: 0.0.0.0
+      DB_URL: jdbc:postgresql://db:5432/environment_test?connectTimeout=2&socketTimeout=8
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+      TLS_STORE: file:/run/tls/local.p12
+      TLS_PASSWORD: ${TLS_PASSWORD:?required}
+    volumes:
+      - files:/private
+      - ./secrets/tls:/run/tls:ro
+    networks: [edge, database]
+    healthcheck:
+      test: ["CMD", "java", "-cp", ".", "app.storage.config.Probe", "/run/tls/local.cer"]
+      interval: 20s
+      timeout: 10s
+      retries: 3
+  db:
+    platform: linux/amd64
+    command: ["postgres", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
+    image: postgres:18.7@sha256:07315615d76e42127d2030b527f049d8a0af49e64f2b6fe6fcde26f9ce4bf786
+    environment:
+      POSTGRES_DB: environment_test
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      MIGRATOR_PASSWORD: ${MIGRATOR_PASSWORD:?required}
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./config/roles.sql:/docker-entrypoint-initdb.d/10-roles.sql:ro
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "environment_test"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+networks:
+  edge: {}
+  database:
+    internal: true
+volumes:
+  pgdata: {}
+  files: {}

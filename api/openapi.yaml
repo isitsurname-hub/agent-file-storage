@@ -1,0 +1,783 @@
+openapi: 3.1.0
+info:
+  title: Личное хранилище
+  version: 1.0.0
+  description: |
+    Реализованы операции с x-block A. B описывает будущие вызовы, пока маршруты закрыты.
+    Браузер работает с https://localhost:8443. Перед первой командой и после каждой
+    смены контекста получить csrf, сохранить cookie и передать X-CSRF-TOKEN и Origin.
+    Cookie только для HTTPS, HttpOnly, SameSite=Lax, Path=/, без Domain.
+    Вход меняет ID. Регистрация не выполняет вход. Простой 30 минут, полный срок 8 часов.
+    Смешивать каналы запрещено. Агент обращается без cookie и видит только своё поддерево.
+    Числа bigint передаются десятичными строками, время в UTC. Курсор списка — последнее
+    имя в порядке NFC COLLATE C. Доступ проверяется на каждой порции, после изменения
+    дерева может потребоваться начать заново. При UNKNOWN_COMMIT перечитать состояние,
+    не повторять команду автоматически. Ошибки не включают цель запроса.
+servers:
+  - url: https://localhost:8443
+paths:
+  /api/browser/csrf:
+    get:
+      operationId: csrf
+      x-block: A
+      summary: Получить защиту текущей сессии
+      security: []
+      responses:
+        '200':
+          description: OK
+          headers:
+            Set-Cookie: {schema: {type: string}, description: 'SESSION при создании, ротации или удалении'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/Csrf'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/users:
+    post:
+      operationId: register
+      x-block: A
+      summary: Зарегистрироваться и создать личное пространство
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Credentials'}}}
+      responses:
+        '201':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/session:
+    post:
+      operationId: login
+      x-block: A
+      summary: Войти из анонимной сессии
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Credentials'}}}
+      responses:
+        '200':
+          description: OK
+          headers:
+            Set-Cookie: {schema: {type: string}, description: 'SESSION при создании, ротации или удалении'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    get:
+      operationId: current
+      x-block: A
+      summary: Текущий пользователь
+      security: [{session: []}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    delete:
+      operationId: logout
+      x-block: A
+      summary: Завершить сессию
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}]
+      responses:
+        '204':
+          description: OK
+          headers:
+            Set-Cookie: {schema: {type: string}, description: 'SESSION при создании, ротации или удалении'}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/workspace:
+    get:
+      operationId: workspace
+      x-block: A
+      summary: Получить корень и квоту
+      security: [{session: []}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Workspace'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/nodes/{id}:
+    get:
+      operationId: stat
+      x-block: A
+      summary: Метаданные и путь относительно разрешённого корня
+      security: [{session: []}]
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Metadata'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    patch:
+      operationId: rename
+      x-block: A
+      summary: Переименовать файл или папку
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Named'}}}
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    delete:
+      operationId: deleteNode
+      x-block: B
+      summary: Удалить файл или пустую папку с закрытием привязанных выдач
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}]
+      responses:
+        '204':
+          description: OK
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/folders/{id}/children:
+    get:
+      operationId: list
+      x-block: A
+      summary: Страница дочерних узлов
+      security: [{session: []}]
+      parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/after'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Page'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    post:
+      operationId: mkdir
+      x-block: A
+      summary: Создать подпапку
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/origin'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Named'}}}
+      responses:
+        '201':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/files/{id}/content:
+    get:
+      operationId: download
+      x-block: B
+      summary: Скачать закреплённую редакцию целиком
+      security: [{session: []}]
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: {required: true, schema: {$ref: '#/components/schemas/Tag'}}
+            Content-Disposition: {required: true, schema: {type: string, pattern: '^attachment'}}
+            X-Content-Type-Options: {required: true, schema: {const: nosniff}}
+            Cache-Control: {required: true, schema: {type: string, pattern: no-store}}
+            Content-Length: {required: true, schema: {type: integer, minimum: 0}}
+          content: {application/octet-stream: {schema: {type: string, format: binary}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    put:
+      operationId: replace
+      x-block: B
+      summary: Заменить целиком с повторной проверкой одного сильного If-Match при публикации
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/length'}, {$ref: '#/components/parameters/match'}]
+      requestBody:
+        required: true
+        content: {application/octet-stream: {schema: {type: string, format: binary}}}
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '411': {$ref: '#/components/responses/E411'}
+        '413': {$ref: '#/components/responses/E413'}
+        '415': {$ref: '#/components/responses/E415'}
+        '412': {$ref: '#/components/responses/E412'}
+        '428': {$ref: '#/components/responses/E428'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/folders/{id}/files:
+    post:
+      operationId: createFile
+      x-block: B
+      summary: Создать новый файл известной длины включая нулевую
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/name'}, {$ref: '#/components/parameters/length'}]
+      requestBody:
+        required: true
+        content: {application/octet-stream: {schema: {type: string, format: binary}}}
+      responses:
+        '201':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '411': {$ref: '#/components/responses/E411'}
+        '413': {$ref: '#/components/responses/E413'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/agent/nodes/{id}:
+    get:
+      operationId: agentStat
+      x-block: B
+      summary: Метаданные и путь относительно разрешённого корня
+      security: [{bearer: []}]
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Metadata'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/agent/folders/{id}/children:
+    get:
+      operationId: agentList
+      x-block: B
+      summary: Страница дочерних узлов
+      security: [{bearer: []}]
+      parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/after'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Page'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    post:
+      operationId: agentMkdir
+      x-block: B
+      summary: Создать подпапку
+      security: [{bearer: []}]
+      parameters: [{$ref: '#/components/parameters/id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Named'}}}
+      responses:
+        '201':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/agent/root:
+    get:
+      operationId: agentRoot
+      x-block: B
+      summary: Получить корень выдачи
+      security: [{bearer: []}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/agent/files/{id}/content:
+    get:
+      operationId: agentDownload
+      x-block: B
+      summary: Скачать закреплённую редакцию целиком
+      security: [{bearer: []}]
+      parameters: [{$ref: '#/components/parameters/id'}]
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag: {required: true, schema: {$ref: '#/components/schemas/Tag'}}
+            Content-Disposition: {required: true, schema: {type: string, pattern: '^attachment'}}
+            X-Content-Type-Options: {required: true, schema: {const: nosniff}}
+            Cache-Control: {required: true, schema: {type: string, pattern: no-store}}
+            Content-Length: {required: true, schema: {type: integer, minimum: 0}}
+          content: {application/octet-stream: {schema: {type: string, format: binary}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    put:
+      operationId: agentReplace
+      x-block: B
+      summary: Заменить целиком с повторной проверкой одного сильного If-Match при публикации
+      security: [{bearer: []}]
+      parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/length'}, {$ref: '#/components/parameters/match'}]
+      requestBody:
+        required: true
+        content: {application/octet-stream: {schema: {type: string, format: binary}}}
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '411': {$ref: '#/components/responses/E411'}
+        '413': {$ref: '#/components/responses/E413'}
+        '415': {$ref: '#/components/responses/E415'}
+        '412': {$ref: '#/components/responses/E412'}
+        '428': {$ref: '#/components/responses/E428'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/agent/folders/{id}/files:
+    post:
+      operationId: agentCreateFile
+      x-block: B
+      summary: Создать новый файл известной длины включая нулевую
+      security: [{bearer: []}]
+      parameters: [{$ref: '#/components/parameters/id'}, {$ref: '#/components/parameters/name'}, {$ref: '#/components/parameters/length'}]
+      requestBody:
+        required: true
+        content: {application/octet-stream: {schema: {type: string, format: binary}}}
+      responses:
+        '201':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '411': {$ref: '#/components/responses/E411'}
+        '413': {$ref: '#/components/responses/E413'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/nodes/{id}/move-preview:
+    post:
+      operationId: preview
+      x-block: B
+      summary: Рассчитать изменение охвата на две минуты
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Destination'}}}
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Preview'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/nodes/{id}/move:
+    post:
+      operationId: move
+      x-block: B
+      summary: Подтвердить перенос в той же сессии. Изменение охвата требует нового просмотра
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Confirmation'}}}
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Node'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409':
+          description: При изменении условий получить новый просмотр и подтвердить заново
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {$ref: '#/components/schemas/Error'}
+                  - type: object
+                    additionalProperties: false
+                    required: [code, preview]
+                    properties:
+                      code: {const: PREVIEW_CHANGED}
+                      preview: {$ref: '#/components/schemas/Preview'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/tokens:
+    get:
+      operationId: tokens
+      x-block: B
+      summary: Выдачи по убыванию времени и UUID
+      security: [{session: []}]
+      parameters: [{$ref: '#/components/parameters/time'}, {$ref: '#/components/parameters/tokenCursor'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Tokens'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+    post:
+      operationId: issue
+      x-block: B
+      summary: Показать секрет только один раз с Cache-Control no-store
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/Grant'}}}
+      responses:
+        '201':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/Issued'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '415': {$ref: '#/components/responses/E415'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/tokens/{id}:
+    delete:
+      operationId: revoke
+      x-block: B
+      summary: Отозвать выдачу без повторного закрытия
+      security: [{session: [], csrfToken: []}]
+      parameters: [{$ref: '#/components/parameters/origin'}, {$ref: '#/components/parameters/id'}]
+      responses:
+        '204':
+          description: OK
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+  /api/browser/history:
+    get:
+      operationId: history
+      x-block: B
+      summary: События от новых к старым. Курсор задаётся только парой времени и ID
+      security: [{session: []}]
+      parameters: [{$ref: '#/components/parameters/time'}, {$ref: '#/components/parameters/number'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200':
+          description: OK
+          content: {application/json: {schema: {$ref: '#/components/schemas/History'}}}
+        '400': {$ref: '#/components/responses/E400'}
+        '401': {$ref: '#/components/responses/E401'}
+        '403': {$ref: '#/components/responses/E403'}
+        '404': {$ref: '#/components/responses/E404'}
+        '409': {$ref: '#/components/responses/E409'}
+        '429': {$ref: '#/components/responses/E429'}
+        '503': {$ref: '#/components/responses/E503'}
+components:
+  securitySchemes:
+    session: {type: apiKey, in: cookie, name: SESSION}
+    csrfToken: {type: apiKey, in: header, name: X-CSRF-TOKEN}
+    bearer: {type: http, scheme: bearer, bearerFormat: afs1.UUIDv4.base64url}
+  parameters:
+    limit: {in: query, name: limit, required: false, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+    after: {in: query, name: after, required: false, schema: {$ref: '#/components/schemas/Name'}}
+    id: {in: path, name: id, required: true, schema: {$ref: '#/components/schemas/Id'}}
+    length: {in: header, name: Content-Length, required: true, schema: {type: integer, minimum: 0, maximum: 67108864}}
+    name: {in: query, name: name, required: true, schema: {$ref: '#/components/schemas/Name'}}
+    match: {in: header, name: If-Match, required: true, schema: {$ref: '#/components/schemas/Tag'}}
+    time: {in: query, name: beforeTime, required: false, schema: {type: string, format: date-time}}
+    number: {in: query, name: beforeId, required: false, schema: {$ref: '#/components/schemas/Number'}}
+    origin: {in: header, name: Origin, required: true, schema: {type: string, const: 'https://localhost:8443'}}
+    tokenCursor: {in: query, name: beforeId, required: false, schema: {$ref: '#/components/schemas/Id'}}
+  responses:
+    E400: {description: Неверный ввод, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E401: {description: Нет действующей аутентификации, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E403: {description: Запрещено политикой или CSRF, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E404: {description: Цель отсутствует или скрыта, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E409: {description: Конфликт имени или состояния, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E411: {description: Нужна длина, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E412: {description: Редакция устарела, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E413: {description: Превышен размер, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E415: {description: Неверный тип тела, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E428: {description: Требуется If-Match, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E429: {description: Лимит частоты, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    E503: {description: Временно недоступно или исход неизвестен, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  schemas:
+    Id: {type: string, format: uuid}
+    Number: {type: string, pattern: '^(0|[1-9][0-9]{0,18})$'}
+    Tag: {type: string, pattern: '^"[0-9a-f]{64}"$'}
+    Name:
+      type: string
+      minLength: 1
+      description: До 120 кодовых точек после NFC. Запрещены разделители пути, точки . и .., управляющие коды, bidi-контроль и одни пробелы.
+    Error:
+      type: object
+      additionalProperties: false
+      required: [code]
+      properties:
+        code: {type: string, pattern: '^[A-Z_]{1,32}$'}
+      example: {code: NOT_FOUND}
+    Credentials:
+      type: object
+      additionalProperties: false
+      required: [login, password]
+      properties:
+        login: {type: string, pattern: '^[A-Za-z0-9_]{3,48}$'}
+        password: {type: string, minLength: 15, maxLength: 128, writeOnly: true}
+    Node:
+      type: object
+      additionalProperties: false
+      required: [id, kind, name, modifiedAt, bytes, revision, etag]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        kind: {enum: [D, F]}
+        name: {type: string, maxLength: 120}
+        modifiedAt: {type: string, format: date-time}
+        bytes: {oneOf: [{$ref: '#/components/schemas/Number'}, {type: 'null'}]}
+        revision: {oneOf: [{$ref: '#/components/schemas/Number'}, {type: 'null'}]}
+        etag: {oneOf: [{$ref: '#/components/schemas/Tag'}, {type: 'null'}]}
+      example: {id: 20de1602-c24c-4c8f-a01e-c13039016acf, kind: D, name: Документы, modifiedAt: '2026-12-20T12:00:00Z', bytes: null, revision: null, etag: null}
+      if: {properties: {kind: {const: D}}}
+      then: {properties: {bytes: {type: 'null'}, revision: {type: 'null'}, etag: {type: 'null'}}}
+      else: {properties: {bytes: {type: string}, revision: {type: string}, etag: {type: string}}}
+    Csrf:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: {type: string, minLength: 1}
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, login]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        login: {type: string, pattern: '^[a-z0-9_]{3,48}$'}
+      example: {id: 8619a02e-215b-409c-93fe-7d95fa41ee08, login: demo}
+    Workspace:
+      type: object
+      additionalProperties: false
+      required: [rootId, usedBytes, quotaBytes]
+      properties:
+        rootId: {$ref: '#/components/schemas/Id'}
+        usedBytes: {$ref: '#/components/schemas/Number'}
+        quotaBytes: {$ref: '#/components/schemas/Number'}
+      example: {rootId: 20de1602-c24c-4c8f-a01e-c13039016acf, usedBytes: '0', quotaBytes: '536870912'}
+    Named:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: {$ref: '#/components/schemas/Name'}
+      example: {name: Документы}
+    Metadata:
+      type: object
+      additionalProperties: false
+      required: [node, path]
+      properties:
+        node: {$ref: '#/components/schemas/Node'}
+        path: {type: string}
+    Page:
+      type: object
+      additionalProperties: false
+      required: [items, next]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Node'}}
+        next: {oneOf: [{$ref: '#/components/schemas/Name'}, {type: 'null'}]}
+      example: {items: [], next: null}
+    Destination:
+      type: object
+      additionalProperties: false
+      required: [parentId]
+      properties:
+        parentId: {$ref: '#/components/schemas/Id'}
+    Confirmation:
+      type: object
+      additionalProperties: false
+      required: [previewId]
+      properties:
+        previewId: {$ref: '#/components/schemas/Id'}
+    Preview:
+      type: object
+      additionalProperties: false
+      required: [previewId, expiresAt, gained, lost, following]
+      properties:
+        previewId: {$ref: '#/components/schemas/Id'}
+        expiresAt: {type: string, format: date-time}
+        gained: {type: array, items: {$ref: '#/components/schemas/Id'}}
+        lost: {type: array, items: {$ref: '#/components/schemas/Id'}}
+        following: {type: array, items: {$ref: '#/components/schemas/Id'}}
+    Grant:
+      type: object
+      additionalProperties: false
+      required: [rootId, label, mode]
+      properties:
+        rootId: {$ref: '#/components/schemas/Id'}
+        label: {type: string, minLength: 1, maxLength: 64}
+        mode: {enum: [READ, READ_WRITE]}
+        ttlSeconds: {type: integer, minimum: 1, maximum: 604800, default: 86400}
+    Token:
+      type: object
+      additionalProperties: false
+      required: [id, rootId, label, mode, issuedAt, expiresAt, state]
+      properties:
+        id: {$ref: '#/components/schemas/Id'}
+        rootId: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        label: {type: string, minLength: 1, maxLength: 64}
+        mode: {enum: [READ, READ_WRITE]}
+        issuedAt: {type: string, format: date-time}
+        expiresAt: {type: string, format: date-time}
+        state: {enum: [ACTIVE, REVOKED, EXPIRED, ROOT_GONE, RESTORE]}
+    Issued:
+      type: object
+      additionalProperties: false
+      required: [token, secret]
+      properties:
+        token: {$ref: '#/components/schemas/Token'}
+        secret: {type: string, readOnly: true, pattern: '^afs1\.[a-f0-9-]{36}\.[A-Za-z0-9_-]{43}$'}
+    Tokens:
+      type: object
+      additionalProperties: false
+      required: [items, next]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Token'}}
+        next: {oneOf: [{$ref: '#/components/schemas/TokenCursor'}, {type: 'null'}]}
+    TokenCursor:
+      type: object
+      additionalProperties: false
+      required: [beforeTime, beforeId]
+      properties:
+        beforeTime: {type: string, format: date-time}
+        beforeId: {$ref: '#/components/schemas/Id'}
+    History:
+      type: object
+      additionalProperties: false
+      required: [items, next]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Event'}}
+        next: {oneOf: [{$ref: '#/components/schemas/HistoryCursor'}, {type: 'null'}]}
+    HistoryCursor:
+      type: object
+      additionalProperties: false
+      required: [beforeTime, beforeId]
+      properties:
+        beforeTime: {type: string, format: date-time}
+        beforeId: {$ref: '#/components/schemas/Number'}
+    Event:
+      type: object
+      additionalProperties: false
+      required: [id, opId, occurredAt, actor, tokenId, action, objectId, outcome, reason, transferred]
+      properties:
+        id: {$ref: '#/components/schemas/Number'}
+        opId: {$ref: '#/components/schemas/Id'}
+        occurredAt: {type: string, format: date-time}
+        actor: {enum: [OWNER, TOKEN, SYSTEM]}
+        tokenId: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        action: {type: string}
+        objectId: {oneOf: [{$ref: '#/components/schemas/Id'}, {type: 'null'}]}
+        outcome: {enum: [OK, DENIED, FAILED, ADMITTED, COMPLETED, ABORTED, UNKNOWN]}
+        reason: {oneOf: [{type: string}, {type: 'null'}]}
+        transferred: {oneOf: [{$ref: '#/components/schemas/Number'}, {type: 'null'}]}
